@@ -1,0 +1,14 @@
+{
+  "family": "lpf",
+  "difficulty": 1,
+  "functions": ["lpf_init", "lpf_update"],
+  "prompt": "Implement an integer first-order low-pass filter (exponential moving average) for an MCU without an FPU.\nlpf_init sets the filter output y to initial.\nlpf_update(f, x) computes y = y + ((x - y) >> ${K}), stores it and returns it. The shift is an arithmetic shift, i.e. (x - y) / 2^${K} rounded toward negative infinity, and it must give that result on any compiler (right-shifting a negative signed value is implementation-defined in C).\nInputs are within [-2^24, 2^24].",
+  "header": "#include <stdint.h>\n\ntypedef struct {\n    int32_t y;\n} lpf_t;\n\nvoid lpf_init(lpf_t *f, int32_t initial);\nint32_t lpf_update(lpf_t *f, int32_t x);",
+  "variants": [
+    {"K": 2},
+    {"K": 3},
+    {"K": 4},
+    {"K": 1},
+    {"K": 5}
+  ]
+}

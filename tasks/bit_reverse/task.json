@@ -1,0 +1,12 @@
+{
+  "family": "bit_reverse",
+  "difficulty": 1,
+  "functions": ["reverse_bits", "count_ones"],
+  "prompt": "Implement two bit utilities for a ${BITS}-bit SPI driver.\nreverse_bits returns x with its ${BITS} bits in reverse order (bit 0 becomes bit ${TOP}, bit 1 becomes bit ${TOPM1}, and so on).\ncount_ones returns the number of bits set to 1 in x.",
+  "header": "#include <stdint.h>\n\n${T} reverse_bits(${T} x);\nunsigned count_ones(${T} x);",
+  "variants": [
+    {"BITS": 8, "T": "uint8_t", "_TOP": 7, "_TOPM1": 6},
+    {"BITS": 32, "T": "uint32_t", "_TOP": 31, "_TOPM1": 30},
+    {"BITS": 16, "T": "uint16_t", "_TOP": 15, "_TOPM1": 14}
+  ]
+}

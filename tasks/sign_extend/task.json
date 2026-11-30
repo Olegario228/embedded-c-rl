@@ -1,0 +1,9 @@
+{
+  "family": "sign_extend",
+  "difficulty": 1,
+  "holdout_family": true,
+  "functions": ["sign_extend"],
+  "prompt": "A sensor returns a two's-complement value packed in the lowest `bits` bits of a 32-bit word (1 <= bits <= 32). The bits above position bits-1 may contain garbage and must be ignored.\nImplement sign_extend, which returns the value as a signed 32-bit integer.\nExamples: sign_extend(0xFFFFF7FF, 12) == 2047 (the low 12 bits are 0x7FF); sign_extend(0x00000800, 12) == -2048.\nAll values of bits from 1 to 32 must work without undefined behaviour.",
+  "header": "#include <stdint.h>\n\nint32_t sign_extend(uint32_t x, unsigned bits);",
+  "variants": [{}]
+}

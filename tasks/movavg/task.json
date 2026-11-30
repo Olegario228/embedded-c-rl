@@ -1,0 +1,14 @@
+{
+  "family": "movavg",
+  "difficulty": 2,
+  "functions": ["ma_init", "ma_update"],
+  "prompt": "Implement a moving-average filter over the last MA_WINDOW (${N}) ADC samples.\nma_init resets the filter so it holds no samples.\nma_update adds sample x and returns the average of the most recent min(n, MA_WINDOW) samples, where n is the number of samples added since ma_init (so the first call returns x).\nThe average is the exact sum of those samples divided by their count using C integer division (truncation toward zero). Samples are in the full int32_t range, so the sum must not overflow.",
+  "header": "#include <stdint.h>\n\n#define MA_WINDOW ${N}\n\ntypedef struct {\n    int32_t samples[MA_WINDOW];\n    uint32_t index;\n    uint32_t filled;\n    int64_t sum;\n} movavg_t;\n\nvoid ma_init(movavg_t *m);\nint32_t ma_update(movavg_t *m, int32_t x);",
+  "variants": [
+    {"N": 4},
+    {"N": 8},
+    {"N": 3},
+    {"N": 16},
+    {"N": 5}
+  ]
+}

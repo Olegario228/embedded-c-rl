@@ -1,0 +1,8 @@
+{
+  "family": "bcd",
+  "difficulty": 1,
+  "functions": ["bin_to_bcd", "bcd_to_bin"],
+  "prompt": "A real-time clock chip stores time fields in packed BCD (high nibble = tens digit, low nibble = ones digit).\nImplement bin_to_bcd, which converts a binary value 0..99 to packed BCD, and bcd_to_bin, which converts a valid packed BCD byte (both nibbles 0..9) back to binary.\nExample: bin_to_bcd(59) == 0x59 and bcd_to_bin(0x23) == 23.",
+  "header": "#include <stdint.h>\n\nuint8_t bin_to_bcd(uint8_t value);\nuint8_t bcd_to_bin(uint8_t bcd);",
+  "variants": [{}]
+}

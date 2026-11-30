@@ -1,0 +1,12 @@
+{
+  "family": "field_access",
+  "difficulty": 1,
+  "functions": ["field_read", "field_write"],
+  "prompt": "Implement bit-field helpers for ${BITS}-bit peripheral registers.\nA field is described by shift (position of its least significant bit) and width (number of bits), with 1 <= width <= ${BITS} and shift + width <= ${BITS}.\nfield_read returns the field value (right-aligned).\nfield_write returns reg with the field replaced by value; only the lowest `width` bits of value are used and all other bits of reg are unchanged.\nAll width values in the allowed range must work, including width == ${BITS}, without undefined behaviour.",
+  "header": "#include <stdint.h>\n\n${T} field_read(${T} reg, unsigned shift, unsigned width);\n${T} field_write(${T} reg, unsigned shift, unsigned width, ${T} value);",
+  "variants": [
+    {"BITS": 8, "T": "uint8_t"},
+    {"BITS": 32, "T": "uint32_t"},
+    {"BITS": 16, "T": "uint16_t"}
+  ]
+}

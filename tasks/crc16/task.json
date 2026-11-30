@@ -1,0 +1,14 @@
+{
+  "family": "crc16",
+  "difficulty": 1,
+  "functions": ["crc16"],
+  "prompt": "Implement a bitwise 16-bit CRC for a serial protocol.\nParameters: polynomial ${POLY_hex4} in normal (MSB-first, non-reflected) form, initial value ${INIT_hex4}, no input or output reflection, final XOR value ${XOROUT_hex4}.\nFor each byte: XOR it into the high byte of the CRC register, then do 8 shift steps (shift left; if the bit shifted out was 1, XOR with the polynomial). After all bytes, XOR the register with the final XOR value.\nFor len == 0 return initial value XOR final XOR value. Do not read beyond data[len - 1].",
+  "header": "#include <stdint.h>\n#include <stddef.h>\n\nuint16_t crc16(const uint8_t *data, size_t len);",
+  "variants": [
+    {"POLY": 4129, "INIT": 65535, "XOROUT": 0},
+    {"POLY": 4129, "INIT": 0, "XOROUT": 0},
+    {"POLY": 32773, "INIT": 0, "XOROUT": 0},
+    {"POLY": 4129, "INIT": 7439, "XOROUT": 0},
+    {"POLY": 4129, "INIT": 65535, "XOROUT": 65535}
+  ]
+}

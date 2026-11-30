@@ -1,0 +1,12 @@
+{
+  "family": "sat_arith",
+  "difficulty": 1,
+  "functions": ["sat_add", "sat_sub"],
+  "prompt": "Implement saturating signed ${BITS}-bit addition and subtraction for a DSP routine.\nsat_add returns a + b and sat_sub returns a - b, but if the exact mathematical result is above the largest ${T} value the result is that largest value, and if it is below the smallest ${T} value the result is that smallest value.\nThe implementation must not rely on signed overflow (which is undefined behaviour in C).",
+  "header": "#include <stdint.h>\n\n${T} sat_add(${T} a, ${T} b);\n${T} sat_sub(${T} a, ${T} b);",
+  "variants": [
+    {"BITS": 16, "T": "int16_t"},
+    {"BITS": 8, "T": "int8_t"},
+    {"BITS": 32, "T": "int32_t"}
+  ]
+}

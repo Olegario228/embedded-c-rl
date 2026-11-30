@@ -1,0 +1,14 @@
+{
+  "family": "debounce",
+  "difficulty": 2,
+  "functions": ["debounce_init", "debounce_update"],
+  "prompt": "Debounce a mechanical push button that is sampled at a fixed rate.\ndebounce_init sets the debounced state to initial_state and resets any counters.\ndebounce_update processes one raw sample and returns the debounced state after processing it.\nThe debounced state changes to the raw value only when ${N} consecutive samples (including the current one) differ from the current debounced state. Any sample equal to the current debounced state resets that run to zero. After the state changes, counting starts again from zero.",
+  "header": "#include <stdint.h>\n#include <stdbool.h>\n\ntypedef struct {\n    bool state;    /* current debounced state */\n    uint8_t count; /* consecutive samples that disagree with state */\n} debounce_t;\n\nvoid debounce_init(debounce_t *d, bool initial_state);\nbool debounce_update(debounce_t *d, bool raw_sample);",
+  "variants": [
+    {"N": 3},
+    {"N": 5},
+    {"N": 1},
+    {"N": 8},
+    {"N": 4}
+  ]
+}

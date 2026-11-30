@@ -1,0 +1,14 @@
+{
+  "family": "crc8",
+  "difficulty": 1,
+  "functions": ["crc8"],
+  "prompt": "Implement a bitwise CRC-8 for a sensor bus.\nParameters: polynomial ${POLY_hex2} in normal (MSB-first, non-reflected) form, initial value ${INIT_hex2}, no input or output reflection, no final XOR.\nFor each byte: XOR it into the CRC register, then do 8 shift steps (shift left; if the bit shifted out was 1, XOR with the polynomial).\nFor len == 0 return the initial value. Do not read beyond data[len - 1].",
+  "header": "#include <stdint.h>\n#include <stddef.h>\n\nuint8_t crc8(const uint8_t *data, size_t len);",
+  "variants": [
+    {"POLY": 7, "INIT": 0},
+    {"POLY": 7, "INIT": 255},
+    {"POLY": 49, "INIT": 0},
+    {"POLY": 29, "INIT": 255},
+    {"POLY": 155, "INIT": 0}
+  ]
+}

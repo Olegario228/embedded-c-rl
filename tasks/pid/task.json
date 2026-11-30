@@ -1,0 +1,12 @@
+{
+  "family": "pid",
+  "difficulty": 3,
+  "holdout_family": true,
+  "functions": ["pid_init", "pid_step"],
+  "prompt": "Implement a discrete PID controller for a hydraulic valve.\nThe caller fills kp, ki, kd, out_min, out_max, i_min and i_max, then calls pid_init, which resets the state (integral = 0, prev = 0, first = 1) and must not change the gains or limits.\npid_step(p, setpoint, measurement, dt), with dt > 0, does in this order:\n1. err = setpoint - measurement\n2. integral += err * dt, then clamp integral to [i_min, i_max]\n3. derivative: 0 on the first call after pid_init; otherwise ${DERIV_DESC}\n4. store prev = ${PREV_DESC}; set first = 0\n5. out = kp * err + ki * integral + kd * derivative, clamped to [out_min, out_max]\n6. return out\nUse float arithmetic.",
+  "header": "typedef struct {\n    float kp, ki, kd;\n    float out_min, out_max; /* output clamp */\n    float i_min, i_max;     /* clamp for the integral state */\n    float integral;         /* state */\n    float prev;             /* state: previous error or previous measurement */\n    int first;              /* state: 1 until the first pid_step after pid_init */\n} pid_ctrl_t;\n\nvoid pid_init(pid_ctrl_t *p);\nfloat pid_step(pid_ctrl_t *p, float setpoint, float measurement, float dt);",
+  "variants": [
+    {"DOM": 0, "_DERIV_DESC": "(err - prev) / dt, where prev is the previous error", "_PREV_DESC": "err"},
+    {"DOM": 1, "_DERIV_DESC": "-(measurement - prev) / dt, where prev is the previous measurement (derivative on measurement, avoids derivative kick)", "_PREV_DESC": "measurement"}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "family": "gray_code",
+  "difficulty": 1,
+  "holdout_family": true,
+  "functions": ["to_gray", "from_gray"],
+  "prompt": "A rotary absolute encoder reports its position in reflected binary Gray code.\nImplement to_gray, which converts a 32-bit binary value to Gray code, and from_gray, which converts a 32-bit Gray code value back to binary, so that from_gray(to_gray(x)) == x for every x.",
+  "header": "#include <stdint.h>\n\nuint32_t to_gray(uint32_t x);\nuint32_t from_gray(uint32_t g);",
+  "variants": [{}]
+}

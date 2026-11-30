@@ -1,0 +1,13 @@
+{
+  "family": "nmea",
+  "difficulty": 2,
+  "holdout_family": true,
+  "functions": [
+    "nmea_checksum_ok"
+  ],
+  "prompt": "Validate the checksum of a NMEA 0183 sentence from a GNSS receiver.\nA valid sentence has this exact form: '$$', then a body of zero or more characters that contains neither '$$' nor '*', then '*', then exactly two hexadecimal digits (0-9, A-F or a-f), then optionally \"\\r\\n\", then the end of the string.\nThe checksum is the XOR of all body characters (everything between '$$' and '*'). Return true only if the sentence has the valid form and the two hex digits equal the checksum. Return false for NULL or for any malformed input.\nExample: nmea_checksum_ok(\"$$GPGLL,5300.97914,N,00259.98174,E,125926,A*28\") is true.",
+  "header": "#include <stdbool.h>\n#include <stddef.h>\n\nbool nmea_checksum_ok(const char *sentence);",
+  "variants": [
+    {}
+  ]
+}

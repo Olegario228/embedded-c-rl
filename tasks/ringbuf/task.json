@@ -1,0 +1,14 @@
+{
+  "family": "ringbuf",
+  "difficulty": 2,
+  "functions": ["rb_init", "rb_push", "rb_pop", "rb_count"],
+  "prompt": "Implement a FIFO ring buffer of bytes for a UART receive path, with capacity RB_CAPACITY (${CAP}) bytes.\nrb_init makes the buffer empty.\nrb_push appends a byte. ${FULL_DESC}\nrb_pop removes the oldest byte into *out and returns true, or returns false and leaves *out untouched if the buffer is empty.\nrb_count returns the number of stored bytes.\nYou may use the struct fields as you like, but the buffer must be able to hold exactly RB_CAPACITY bytes.",
+  "header": "#include <stdint.h>\n#include <stdbool.h>\n\n#define RB_CAPACITY ${CAP}\n\ntypedef struct {\n    uint8_t buf[RB_CAPACITY];\n    uint16_t head;\n    uint16_t tail;\n    uint16_t count;\n} ringbuf_t;\n\nvoid rb_init(ringbuf_t *rb);\nbool rb_push(ringbuf_t *rb, uint8_t byte);\nbool rb_pop(ringbuf_t *rb, uint8_t *out);\nuint16_t rb_count(const ringbuf_t *rb);",
+  "variants": [
+    {"CAP": 8, "OVERWRITE": 0, "_FULL_DESC": "If the buffer is full, rb_push must not change the buffer and must return false; otherwise it stores the byte and returns true."},
+    {"CAP": 5, "OVERWRITE": 0, "_FULL_DESC": "If the buffer is full, rb_push must not change the buffer and must return false; otherwise it stores the byte and returns true."},
+    {"CAP": 16, "OVERWRITE": 1, "_FULL_DESC": "If the buffer is full, rb_push discards the oldest byte to make room, stores the new byte as the newest element and returns false; otherwise it stores the byte and returns true."},
+    {"CAP": 3, "OVERWRITE": 1, "_FULL_DESC": "If the buffer is full, rb_push discards the oldest byte to make room, stores the new byte as the newest element and returns false; otherwise it stores the byte and returns true."},
+    {"CAP": 7, "OVERWRITE": 1, "_FULL_DESC": "If the buffer is full, rb_push discards the oldest byte to make room, stores the new byte as the newest element and returns false; otherwise it stores the byte and returns true."}
+  ]
+}

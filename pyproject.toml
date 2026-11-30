@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ecenv"
+version = "0.1.0"
+description = "Embedded-C RL environment and benchmark for training and evaluating LLMs"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+eval = ["openai>=1.40"]
+train = ["torch", "transformers>=4.56", "trl>=0.23", "peft>=0.17", "datasets>=3.0", "accelerate"]
+dev = ["pytest>=8"]
+
+[tool.setuptools]
+packages = ["ecenv"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

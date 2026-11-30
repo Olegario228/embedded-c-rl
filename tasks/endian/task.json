@@ -1,0 +1,47 @@
+{
+  "family": "endian",
+  "difficulty": 1,
+  "functions": [
+    "load_u",
+    "store_u"
+  ],
+  "prompt": "Implement portable helpers for a ${ORDER} wire protocol.\nload_u reads a ${BITS}-bit unsigned integer stored in ${ORDER} byte order at p.\nstore_u writes v at p in ${ORDER} byte order, writing exactly ${NB} bytes and nothing else.\np may be unaligned and the code must work on any host byte order, so build the value from individual bytes (do not cast p to a wider pointer type).",
+  "header": "#include <stdint.h>\n\n${T} load_u(const uint8_t *p);\nvoid store_u(uint8_t *p, ${T} v);",
+  "variants": [
+    {
+      "BITS": 16,
+      "T": "uint16_t",
+      "BIG": 0,
+      "_ORDER": "little-endian",
+      "_NB": 2
+    },
+    {
+      "BITS": 32,
+      "T": "uint32_t",
+      "BIG": 0,
+      "_ORDER": "little-endian",
+      "_NB": 4
+    },
+    {
+      "BITS": 32,
+      "T": "uint32_t",
+      "BIG": 1,
+      "_ORDER": "big-endian",
+      "_NB": 4
+    },
+    {
+      "BITS": 16,
+      "T": "uint16_t",
+      "BIG": 1,
+      "_ORDER": "big-endian",
+      "_NB": 2
+    },
+    {
+      "BITS": 64,
+      "T": "uint64_t",
+      "BIG": 1,
+      "_ORDER": "big-endian",
+      "_NB": 8
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "family": "map_range",
+  "difficulty": 1,
+  "functions": ["map_range"],
+  "prompt": "Implement linear re-mapping of a sensor reading, like Arduino's map() but safe.\nResult = (x - in_min) * (out_max - out_min) / (in_max - in_min) + out_min, computed with 64-bit intermediates so nothing overflows, using C integer division (truncation toward zero).\nin_min != in_max is guaranteed, but in_min may be greater than in_max and out_min may be greater than out_max.\n${CLAMP_DESC}",
+  "header": "#include <stdint.h>\n\nint32_t map_range(int32_t x, int32_t in_min, int32_t in_max, int32_t out_min, int32_t out_max);",
+  "variants": [
+    {"CLAMP": 1, "_CLAMP_DESC": "Before mapping, clamp x into the input interval [min(in_min, in_max), max(in_min, in_max)]."},
+    {"CLAMP": 0, "_CLAMP_DESC": "Do not clamp: x may lie outside the input interval and the result is then extrapolated. Callers guarantee the result fits in int32_t."}
+  ]
+}

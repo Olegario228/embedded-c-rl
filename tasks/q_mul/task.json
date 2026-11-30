@@ -1,0 +1,14 @@
+{
+  "family": "q_mul",
+  "difficulty": 2,
+  "functions": ["q_mul"],
+  "prompt": "Implement fixed-point multiplication for a motor-control loop.\na and b are signed fixed-point numbers stored in int16_t with ${FRAC} fractional bits.\nSteps: compute the exact product of a and b as a 32-bit (or wider) signed integer, then ${ROUND_DESC}, then shift right arithmetically by ${FRAC} bits (rounding toward negative infinity), then saturate the result to the int16_t range [-32768, 32767].",
+  "header": "#include <stdint.h>\n\nint16_t q_mul(int16_t a, int16_t b);",
+  "variants": [
+    {"FRAC": 15, "ROUND": 1, "_ROUND_DESC": "add the rounding constant (1 << 14)"},
+    {"FRAC": 15, "ROUND": 0, "_ROUND_DESC": "do not add any rounding constant"},
+    {"FRAC": 12, "ROUND": 1, "_ROUND_DESC": "add the rounding constant (1 << 11)"},
+    {"FRAC": 8, "ROUND": 0, "_ROUND_DESC": "do not add any rounding constant"},
+    {"FRAC": 10, "ROUND": 1, "_ROUND_DESC": "add the rounding constant (1 << 9)"}
+  ]
+}
