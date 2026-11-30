@@ -31,6 +31,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from ecenv import build_messages, get_task, grade_many, load_tasks, make_sandbox  # noqa: E402
+from ecenv.prompts import PROMPT_VERSION  # noqa: E402
 
 
 def completion_text(c) -> str:
@@ -169,7 +170,7 @@ def main():
         processing_class=tok,
         peft_config=peft_config,
     )
-    (out / "run_config.json").write_text(json.dumps(vars(args), indent=2))
+    (out / "run_config.json").write_text(json.dumps({**vars(args), "prompt_version": PROMPT_VERSION}, indent=2))
     trainer.train()
     trainer.save_state()  # trainer_state.json (log history) in output_dir
     trainer.save_model(str(out / "final"))

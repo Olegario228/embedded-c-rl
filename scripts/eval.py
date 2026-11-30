@@ -28,6 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from ecenv import build_messages, grade, load_tasks, make_sandbox  # noqa: E402
 from ecenv.metrics import format_summary, summarize  # noqa: E402
+from ecenv.prompts import PROMPT_VERSION  # noqa: E402
 
 
 # ----------------------------------------------------------------------------- samplers
@@ -175,7 +176,8 @@ def main():
         for r in rows:
             f.write(json.dumps(r) + "\n")
     summary = summarize(rows)
-    summary["meta"] = {"name": name, "backend": args.backend, "model": args.model, "adapter": args.adapter,
+    summary["meta"] = {"name": name, "prompt_version": PROMPT_VERSION,
+                       "backend": args.backend, "model": args.model, "adapter": args.adapter,
                        "samples": args.samples, "temperature": args.temperature, "split": args.split,
                        "sandbox": type(sandbox).__name__, "gen_seconds": round(t_gen, 1),
                        "grade_seconds": round(time.time() - t0 - t_gen, 1)}

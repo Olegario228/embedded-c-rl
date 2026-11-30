@@ -3,6 +3,13 @@ from __future__ import annotations
 
 from .tasks import TaskInstance
 
+# Bump PROMPT_VERSION whenever SYSTEM_PROMPT or user_message changes: scores from different
+# versions are not comparable. It is recorded in every eval summary and training run config.
+#   v1: original prompt.
+#   v2: the static rule was ambiguous; models (61% of Qwen2.5-Coder-3B baseline answers) made the
+#       required API functions static as well, which cannot link. v2 says explicitly which are which.
+PROMPT_VERSION = 2
+
 SYSTEM_PROMPT = (
     "You are an expert embedded C engineer. Implement exactly what is asked in portable C11.\n"
     "Rules:\n"
@@ -10,7 +17,8 @@ SYSTEM_PROMPT = (
     "Do not redefine its types or macros.\n"
     "- Do not write main(). Do not do any I/O, dynamic allocation or process control.\n"
     "- You may include only <stdint.h>, <stdbool.h>, <stddef.h>, <string.h>, <limits.h>, <math.h>.\n"
-    "- Any helper functions or global variables must be declared static.\n"
+    "- The functions declared in task.h must NOT be static: define them exactly as declared there. "
+    "Any additional helper functions or global variables you add must be declared static.\n"
     "- Answer with a single ```c code block containing the implementation."
 )
 
