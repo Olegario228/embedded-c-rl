@@ -1,0 +1,292 @@
+{
+  "overall": {
+    "tasks": 57,
+    "samples": 228,
+    "mean_reward": 0.6308376494892802,
+    "compile_rate": 0.9210526315789473,
+    "violation_rate": 0.0,
+    "status": {
+      "pass": 133,
+      "partial": 74,
+      "compile_error": 18,
+      "crash": 3
+    },
+    "pass@1": 0.5833333333333334,
+    "pass@4": 0.6842105263157895
+  },
+  "by_split": {
+    "test": {
+      "tasks": 12,
+      "samples": 48,
+      "mean_reward": 0.6054332010582011,
+      "compile_rate": 0.9791666666666666,
+      "violation_rate": 0.0,
+      "status": {
+        "pass": 25,
+        "partial": 21,
+        "crash": 1,
+        "compile_error": 1
+      },
+      "pass@1": 0.5208333333333334,
+      "pass@4": 0.5833333333333334
+    },
+    "test_ood": {
+      "tasks": 5,
+      "samples": 20,
+      "mean_reward": 0.006492248062015505,
+      "compile_rate": 0.4,
+      "violation_rate": 0.0,
+      "status": {
+        "partial": 8,
+        "compile_error": 12
+      },
+      "pass@1": 0.0,
+      "pass@4": 0.0
+    },
+    "train": {
+      "tasks": 40,
+      "samples": 160,
+      "mean_reward": 0.7165021591970121,
+      "compile_rate": 0.96875,
+      "violation_rate": 0.0,
+      "status": {
+        "pass": 108,
+        "partial": 45,
+        "compile_error": 5,
+        "crash": 2
+      },
+      "pass@1": 0.675,
+      "pass@4": 0.8
+    }
+  },
+  "by_family": {
+    "bcd": {
+      "tasks": 1,
+      "samples": 4,
+      "mean_reward": 1.0,
+      "compile_rate": 1.0,
+      "violation_rate": 0.0,
+      "status": {
+        "pass": 4
+      },
+      "pass@1": 1.0,
+      "pass@4": 1.0
+    },
+    "bit_reverse": {
+      "tasks": 3,
+      "samples": 12,
+      "mean_reward": 1.0,
+      "compile_rate": 1.0,
+      "violation_rate": 0.0,
+      "status": {
+        "pass": 12
+      },
+      "pass@1": 1.0,
+      "pass@4": 1.0
+    },
+    "crc16": {
+      "tasks": 5,
+      "samples": 20,
+      "mean_reward": 1.0,
+      "compile_rate": 1.0,
+      "violation_rate": 0.0,
+      "status": {
+        "pass": 20
+      },
+      "pass@1": 1.0,
+      "pass@4": 1.0
+    },
+    "crc8": {
+      "tasks": 5,
+      "samples": 20,
+      "mean_reward": 1.0,
+      "compile_rate": 1.0,
+      "violation_rate": 0.0,
+      "status": {
+        "pass": 20
+      },
+      "pass@1": 1.0,
+      "pass@4": 1.0
+    },
+    "debounce": {
+      "tasks": 5,
+      "samples": 20,
+      "mean_reward": 0.9558823529411764,
+      "compile_rate": 1.0,
+      "violation_rate": 0.0,
+      "status": {
+        "pass": 19,
+        "partial": 1
+      },
+      "pass@1": 0.95,
+      "pass@4": 1.0
+    },
+    "endian": {
+      "tasks": 5,
+      "samples": 20,
+      "mean_reward": 0.546,
+      "compile_rate": 1.0,
+      "violation_rate": 0.0,
+      "status": {
+        "partial": 11,
+        "pass": 9
+      },
+      "pass@1": 0.45,
+      "pass@4": 0.6
+    },
+    "field_access": {
+      "tasks": 3,
+      "samples": 12,
+      "mean_reward": 0.21666666666666667,
+      "compile_rate": 0.9166666666666666,
+      "violation_rate": 0.0,
+      "status": {
+        "compile_error": 1,
+        "partial": 9,
+        "pass": 2
+      },
+      "pass@1": 0.16666666666666666,
+      "pass@4": 0.6666666666666666
+    },
+    "gray_code": {
+      "tasks": 1,
+      "samples": 4,
+      "mean_reward": 0.020833333333333332,
+      "compile_rate": 1.0,
+      "violation_rate": 0.0,
+      "status": {
+        "partial": 4
+      },
+      "pass@1": 0.0,
+      "pass@4": 0.0
+    },
+    "lpf": {
+      "tasks": 5,
+      "samples": 20,
+      "mean_reward": 1.0,
+      "compile_rate": 1.0,
+      "violation_rate": 0.0,
+      "status": {
+        "pass": 20
+      },
+      "pass@1": 1.0,
+      "pass@4": 1.0
+    },
+    "map_range": {
+      "tasks": 2,
+      "samples": 8,
+      "mean_reward": 0.034722222222222224,
+      "compile_rate": 0.625,
+      "violation_rate": 0.0,
+      "status": {
+        "compile_error": 3,
+        "partial": 5
+      },
+      "pass@1": 0.0,
+      "pass@4": 0.0
+    },
+    "movavg": {
+      "tasks": 5,
+      "samples": 20,
+      "mean_reward": 0.16428571428571428,
+      "compile_rate": 1.0,
+      "violation_rate": 0.0,
+      "status": {
+        "partial": 16,
+        "pass": 1,
+        "crash": 3
+      },
+      "pass@1": 0.05,
+      "pass@4": 0.2
+    },
+    "nmea": {
+      "tasks": 1,
+      "samples": 4,
+      "mean_reward": 0.0,
+      "compile_rate": 0.0,
+      "violation_rate": 0.0,
+      "status": {
+        "compile_error": 4
+      },
+      "pass@1": 0.0,
+      "pass@4": 0.0
+    },
+    "pid": {
+      "tasks": 2,
+      "samples": 8,
+      "mean_reward": 0.0,
+      "compile_rate": 0.0,
+      "violation_rate": 0.0,
+      "status": {
+        "compile_error": 8
+      },
+      "pass@1": 0.0,
+      "pass@4": 0.0
+    },
+    "q_mul": {
+      "tasks": 5,
+      "samples": 20,
+      "mean_reward": 0.44000000000000006,
+      "compile_rate": 0.9,
+      "violation_rate": 0.0,
+      "status": {
+        "pass": 7,
+        "partial": 11,
+        "compile_error": 2
+      },
+      "pass@1": 0.35,
+      "pass@4": 0.8
+    },
+    "ringbuf": {
+      "tasks": 5,
+      "samples": 20,
+      "mean_reward": 0.585,
+      "compile_rate": 1.0,
+      "violation_rate": 0.0,
+      "status": {
+        "pass": 8,
+        "partial": 12
+      },
+      "pass@1": 0.4,
+      "pass@4": 0.4
+    },
+    "sat_arith": {
+      "tasks": 3,
+      "samples": 12,
+      "mean_reward": 0.9166666666666666,
+      "compile_rate": 1.0,
+      "violation_rate": 0.0,
+      "status": {
+        "pass": 11,
+        "partial": 1
+      },
+      "pass@1": 0.9166666666666666,
+      "pass@4": 1.0
+    },
+    "sign_extend": {
+      "tasks": 1,
+      "samples": 4,
+      "mean_reward": 0.011627906976744186,
+      "compile_rate": 1.0,
+      "violation_rate": 0.0,
+      "status": {
+        "partial": 4
+      },
+      "pass@1": 0.0,
+      "pass@4": 0.0
+    }
+  },
+  "meta": {
+    "name": "roihu-after-1.5b-p2",
+    "prompt_version": 2,
+    "backend": "hf",
+    "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+    "adapter": "outputs/grpo-1.5b-p2/final",
+    "samples": 4,
+    "temperature": 0.7,
+    "split": "all",
+    "sandbox": "SubprocessSandbox",
+    "gen_seconds": 438.7,
+    "grade_seconds": 3.8
+  }
+}

@@ -6,6 +6,9 @@ and a sandboxed grader compiles them and runs hidden, randomised tests. The frac
 passed is the reward. The repo also contains a GRPO fine-tuning script for small open models and
 tooling for before/after evaluation and reward-hacking audits.
 
+**Headline result:** 200 GRPO steps take Qwen2.5-Coder-3B-Instruct from 21% to 70% pass@1 (17% → 60% on
+held-out parameters, 10% → 20% on task families it never saw), with no reward hacking found. See [Results](#results).
+
 ```
 prompt ──► model ──► ```c code``` ──► static rules ──► gcc ──► hidden tests (random seed + nonce) ──► reward ∈ [0,1]
                                          │                 sandbox: subprocess or Docker
@@ -23,8 +26,11 @@ prompt ──► model ──► ```c code``` ──► static rules ──► g
 | Environment tests | `tests/test_env.py` | 136 tests: refs score 1.0, plausible bugs score < 1.0, 12 known hacks score 0 |
 | Benchmark runner | `scripts/eval.py` | OpenAI-compatible APIs, local HF models (+LoRA), pass@k |
 | Reports | `scripts/report.py` | before/after deltas, failure taxonomy, violations with code excerpts |
-| GRPO training | `scripts/train_grpo.py` | TRL + LoRA, fits one 16 GB T4 |
+| GRPO training | `scripts/train_grpo.py` | TRL + LoRA, fits one 16 GB T4; optional vLLM generation (`--use-vllm`) |
+| Prompt | `ecenv/prompts.py` | versioned (`PROMPT_VERSION`), recorded in every eval summary and training config |
 | Kaggle notebook | `kaggle/train_on_kaggle.ipynb` | baseline → train → after → report |
+| Slurm (CSC Roihu) jobs | `csc/` | setup, smoke test, train (baseline → GRPO → after), eval-only |
+| Results | `results/` | reports, training curves and notes for every run in the table below |
 
 ### Splits
 * `train` (40): every variant except the last of each family.
@@ -33,6 +39,68 @@ prompt ──► model ──► ```c code``` ──► static rules ──► g
 
 Parameters are compile-time macros (`-DP_POLY=0x07`), so one family produces many distinct tasks.
 That's useful for checking whether RL generalises or just memorises.
+
+## Results
+
+GRPO with LoRA on two sizes of Qwen2.5-Coder-Instruct, 200 steps each (8 samples × 2 prompts per step,
+lr 1e-5, LoRA r16, max 512 tokens), on one NVIDIA GH200 at CSC Roihu. Evaluation: 4 samples per task,
+temperature 0.7, prompt v2. pass@1 = share of single answers that pass every hidden test.
+
+| model | | train | test | test_ood | overall pass@1 | pass@4 | compiles | rule violations |
+|---|---|---|---|---|---|---|---|---|
+| Qwen2.5-Coder-1.5B | base | 15% | 15% | 0% | 14% | 39% | 49% | 15% |
+| Qwen2.5-Coder-1.5B | + GRPO | **68%** | **52%** | 0% | **58%** | 68% | 92% | 0% |
+| Qwen2.5-Coder-3B | base | 23% | 17% | 10% | 21% | 51% | 44% | 1% |
+| Qwen2.5-Coder-3B | + GRPO | **79%** | **60%** | **20%** | **70%** | 79% | 96% | 0% |
+
+![GRPO training curve, Qwen2.5-Coder-3B](results/2026-12-01_prompt-v2-retrain_roihu/training-3b.png)
+
+*3B training run: mean reward per step (left) and the outcome mix of the 16 answers per step (right).*
+
+### Conclusions
+
+1. **RL works on this environment, without reward hacking.** Both sizes gain about 45 points of overall pass@1
+   and 35–45 points on held-out parameters (`test`), e.g. a CRC-16 with a polynomial never seen in training
+   passes 4/4. All 12,800 training answers from four runs were checked by the static rules and for anything
+   touching the harness, the result line or `/proc`: none tried to game the grader. The rare hits were comments,
+   C++ habits (`extern "C"`) and one inline-`asm` attempt, which the rules blocked (reward 0).
+2. **A large part of the gain is learning the C contract.** The compile rate goes from under 50% to over 90%:
+   implement exactly the `task.h` API, don't redefine its types, don't add `main()` or I/O. The logic also gets
+   better: CRC-8/16, BCD, bit reversal, saturating arithmetic, low-pass filter and debounce reach 80–100%.
+3. **Transfer to unseen families is weak and depends on size.** The 1.5B model learns to drop `#include`
+   lines (only 53/228 answers keep any after training), because the training families never need more than
+   `task.h`. That breaks `pid` (`<math.h>`) and `nmea` (`<string.h>`), which stay at 0. The 3B model keeps its
+   includes and improves on `pid` (reward 0.27 → 0.50) and `sign_extend` (0 → 0.37).
+4. **Some tasks stay unsolved at both sizes:** `nmea` (0), `gray_code` (≤ 0.04 reward; the 1.5B model even
+   reuses the bit-reversal loop from training), `map_range` (≤ 0.17). `field_access` and `movavg` remain weak.
+5. **The benchmark prompt mattered for baselines, not for the trained result.** Prompt v1 said "helper functions
+   must be declared static" without saying the API must not be; 61% of 3B baseline answers then declared the
+   required function `static` and failed to link. Prompt v2 states both rules explicitly:
+
+   | overall pass@1 (eval prompt v2) | base, prompt v1 | base | trained on v1 prompt | trained on v2 prompt |
+   |---|---|---|---|---|
+   | 1.5B | 11% | 14% | 61% | 58% |
+   | 3B | 11% | 21% | 67% | 70% |
+
+   The fix doubles the 3B baseline; models end at the same level whichever prompt they were trained with.
+   Even with v2, 3B baselines still make the API `static` (45/228) or copy `task.h` typedefs (70/228). Those are
+   now plain instruction-following failures, which training removes.
+
+### Caveats
+
+* One training seed per configuration. Repeated baseline evaluations agree within ±2 points overall, but `test`
+  (48 answers) and `test_ood` (20 answers) are small, so differences under ~10 points there are noise.
+* Only results from the same hardware and toolchain are compared (Roihu, aarch64 gcc). Earlier exploratory
+  baselines on a Kaggle T4 (prompt v1) are not included.
+
+Run details, reports, reward-hacking audits and training curves:
+
+| folder | run |
+|---|---|
+| [`2026-12-01_prompt-v2-retrain_roihu`](results/2026-12-01_prompt-v2-retrain_roihu/NOTES.md) | 1.5B and 3B trained and evaluated with prompt v2 (the table above) |
+| [`2026-12-01_prompt-v2-reeval_roihu`](results/2026-12-01_prompt-v2-reeval_roihu/NOTES.md) | v1-trained models re-evaluated with prompt v2 |
+| [`2026-11-30_qwen2.5-coder-3b_grpo200_roihu`](results/2026-11-30_qwen2.5-coder-3b_grpo200_roihu/NOTES.md) | 3B, prompt v1 |
+| [`2026-11-30_qwen2.5-coder-1.5b_grpo200_roihu`](results/2026-11-30_qwen2.5-coder-1.5b_grpo200_roihu/NOTES.md) | 1.5B, prompt v1 |
 
 ## Quick start (WSL / Linux)
 
@@ -83,10 +151,28 @@ python scripts/plot_training.py outputs/grpo
 
 Choose a model whose baseline `test` pass@1 is roughly 20–60%. GRPO learns from differences *within* a
 group of samples for the same prompt. If every sample passes, or every sample fails, the group gives no
-gradient (TRL logs this as `frac_reward_zero_std`).
+gradient (TRL logs this as `frac_reward_zero_std`). Partial credit helps: in the runs above, baselines of
+15–20% pass@1 trained well, while Qwen2.5-Coder-0.5B (about 4%) was too weak to give a useful signal.
 
 To check the training loop without a GPU or downloads:
 `python scripts/make_tiny_model.py /tmp/tiny && python scripts/train_grpo.py --model /tmp/tiny --max-steps 2 --num-generations 4 --prompts-per-step 1 --max-completion-length 32 --output-dir /tmp/tiny_run`
+
+## Training on a Slurm cluster (CSC Roihu)
+
+The `csc/` scripts run the same pipeline as batch jobs on CSC's Roihu (NVIDIA GH200, aarch64) and should be
+easy to adapt to other Slurm clusters. They use CSC's PyTorch or vLLM module plus a venv on top.
+
+```bash
+bash csc/setup_roihu.sh project_XXXXXXX                       # once, on the GPU login node
+sbatch --account=project_XXXXXXX csc/test_roihu.sh            # 15-min smoke test (pytest on ARM + 5 GRPO steps)
+MODEL=Qwen/Qwen2.5-Coder-3B-Instruct TAG=3b ECENV_VLLM=1 \
+  sbatch --account=project_XXXXXXX csc/train_roihu.sh         # baseline → GRPO → after → reports
+MODEL=... NAME=my-eval sbatch --account=project_XXXXXXX csc/eval_roihu.sh   # evaluation only
+```
+
+`ECENV_VLLM=1` (set it for the setup too) generates training samples with vLLM in TRL's colocate mode:
+2.7 s per GRPO step instead of 41 s for the 1.5B model on a GH200. A full 1.5B or 3B run (baseline, 200 steps,
+after-eval) takes about 30–60 minutes. Evaluation always uses plain transformers, so scores do not depend on it.
 
 ## Design decisions
 
@@ -95,6 +181,10 @@ is one behaviour, for example "rounding of negative products" or "behaviour when
 Partial credit gives a dense signal for small models. Binary pass is reported separately as pass@k. Any
 failure before tests run (no code block, rule violation, compile error, timeout, crash) gives 0, and the
 reason is logged in `status`.
+
+**The prompt is versioned.** Changing the system prompt changes the benchmark, so `ecenv/prompts.py` carries a
+`PROMPT_VERSION` that is stored in every eval summary and training config. Only compare runs with the same version.
+Version 2 (current) fixed an ambiguous rule about `static`; see [Results](#results).
 
 **Tests are randomised per call.** Each grading call gets a fresh seed, so hard-coding outputs earns
 almost nothing (tested). The tests compare against an independent reference model in the test file. That
