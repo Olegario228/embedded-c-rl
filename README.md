@@ -86,6 +86,22 @@ temperature 0.7, prompt v2. pass@1 = share of single answers that pass every hid
    Even with v2, 3B baselines still make the API `static` (45/228) or copy `task.h` typedefs (70/228). Those are
    now plain instruction-following failures, which training removes.
 
+### First runs, with the original prompt (v1)
+
+The first experiment used prompt v1 for both training and evaluation. Its numbers are lower mainly because of
+the ambiguous `static` rule (conclusion 5), so they are not directly comparable with the v2 table above; they
+are shown for completeness and because the findings in conclusions 2–4 were first seen here.
+
+| model | | train | test | test_ood | overall pass@1 | pass@4 | compiles | rule violations |
+|---|---|---|---|---|---|---|---|---|
+| Qwen2.5-Coder-1.5B | base | 14% | 6% | 0% | 11% | 35% | 38% | 9% |
+| Qwen2.5-Coder-1.5B | + GRPO | **66%** | **52%** | 0% | **57%** | 68% | 93% | 0% |
+| Qwen2.5-Coder-3B | base | 12% | 15% | 0% | 11% | 32% | 20% | 2% |
+| Qwen2.5-Coder-3B | + GRPO | **73%** | **60%** | **20%** | **66%** | 79% | 94% | 0% |
+
+Same training settings and hardware as above. The trained v1 models are just as good under the v2 prompt
+(61% and 67% overall), so the v1 gains were not an artefact of the ambiguous wording.
+
 ### Caveats
 
 * One training seed per configuration. Repeated baseline evaluations agree within ±2 points overall, but `test`
